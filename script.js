@@ -9,6 +9,13 @@ const REPO_NAME = "maps";
 const REPO_BRANCH = "fix/fullscreen-map-and-refresh";
 const MEDIA_EXTENSIONS = /\.(jpe?g|png|gif|webp|avif|mp4|webm)$/i;
 
+// Приблизительная прямоугольная рабочая область Сургута.
+// Она включает существующие метки проекта; это не точный административный контур.
+const SURGUT_BOUNDS = L.latLngBounds(
+  [61.20, 73.15], // юго-запад
+  [61.31, 73.55]  // северо-восток
+);
+
 const PLACES = [
   {
     title: "асфальт",
@@ -107,12 +114,19 @@ const PLACES = [
   }
 ];
 
-const map = L.map("map", { zoomControl: true, scrollWheelZoom: true })
-  .setView([61.25, 73.40], 12);
+const map = L.map("map", {
+  zoomControl: true,
+  scrollWheelZoom: true,
+  minZoom: 11,
+  maxBounds: SURGUT_BOUNDS,
+  maxBoundsViscosity: 1.0
+}).setView([61.25, 73.40], 12);
 
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  minZoom: 3,
+  minZoom: 11,
   maxZoom: 19,
+  bounds: SURGUT_BOUNDS,
+  noWrap: true,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
 
