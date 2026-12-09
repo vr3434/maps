@@ -104,3 +104,5 @@ jobs:
           fail_on_unmatched_files: true
           overwrite_files: true
           make_latest: false
+
+# Triggered after the workflow file was added to the branch.
