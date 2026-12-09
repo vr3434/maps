@@ -114,18 +114,6 @@ const PLACES = [
   }
 ];
 
-const mapStyleButtonCss = document.createElement("style");
-mapStyleButtonCss.textContent = `
-  .map-style-shuffle {
-    border: 0; border-radius: 8px; padding: 9px 12px;
-    background: #fff; color: #20252b; box-shadow: 0 1px 5px #0005;
-    font: 600 13px/1.2 system-ui, sans-serif; cursor: pointer;
-  }
-  .map-style-shuffle:hover { background: #f0f3f6; }
-  .map-style-shuffle:focus-visible { outline: 3px solid #3478d4; outline-offset: 2px; }
-`;
-document.head.appendChild(mapStyleButtonCss);
-
 const map = L.map("map", {
   zoomControl: true,
   scrollWheelZoom: true,
@@ -134,70 +122,13 @@ const map = L.map("map", {
   maxBoundsViscosity: 1.0
 }).setView([61.25, 73.40], 12);
 
-// Несколько вариантов оформления базовой карты. Кнопка случайно выбирает один из них.
-const MAP_STYLES = [
-  {
-    name: "Обычная",
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  },
-  {
-    name: "Светлая",
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-  },
-  {
-    name: "Тёмная",
-    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-  },
-  {
-    name: "Топографическая",
-    url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; OpenStreetMap contributors, SRTM | <a href="https://opentopomap.org">OpenTopoMap</a>'
-  }
-];
-
-let currentMapStyleIndex = 0;
-let baseMapLayer = L.tileLayer(MAP_STYLES[currentMapStyleIndex].url, {
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   minZoom: 11,
   maxZoom: 19,
   bounds: SURGUT_BOUNDS,
   noWrap: true,
-  attribution: MAP_STYLES[currentMapStyleIndex].attribution
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
-
-const shuffleMapControl = L.control({ position: "topright" });
-shuffleMapControl.onAdd = function () {
-  const button = L.DomUtil.create("button", "map-style-shuffle");
-  button.type = "button";
-  button.textContent = "🎲 Перемешать карту";
-  button.title = "Случайно изменить оформление карты";
-  button.setAttribute("aria-label", "Перемешать оформление карты");
-  L.DomEvent.disableClickPropagation(button);
-  L.DomEvent.on(button, "click", function () {
-    let nextIndex = currentMapStyleIndex;
-    if (MAP_STYLES.length > 1) {
-      while (nextIndex === currentMapStyleIndex) {
-        nextIndex = Math.floor(Math.random() * MAP_STYLES.length);
-      }
-    }
-    currentMapStyleIndex = nextIndex;
-    const style = MAP_STYLES[currentMapStyleIndex];
-    map.removeLayer(baseMapLayer);
-    baseMapLayer = L.tileLayer(style.url, {
-      minZoom: 11,
-      maxZoom: 19,
-      bounds: SURGUT_BOUNDS,
-      noWrap: true,
-      attribution: style.attribution
-    }).addTo(map);
-    button.textContent = "🎲 " + style.name;
-  });
-  return button;
-};
-shuffleMapControl.addTo(map);
-
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
